@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Great+Vibes&family=Ma+Shan+Zheng&display=swap" />
   <style>
@@ -28,7 +28,7 @@
     .stage {
       position: absolute; left: 50%; top: 50%;
       width: 1280px; height: 720px;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, -50%) scale(var(--fit, 1)) !important;
       transform-origin: center center;
     }
     #scene {
@@ -232,6 +232,45 @@
     }
     .replay.show { opacity: 1; pointer-events: auto; }
     .replay:hover { background: rgba(80,32,61,.55); border-color: rgba(255,190,224,.55); }
+
+    /* ==== 手机竖屏适配补丁 (auto) ==== */
+    html, body { height: 100vh; height: 100dvh; overscroll-behavior: none; }
+    #viewport { height: 100vh; height: 100dvh; }
+    body.portrait .stage {
+      transform: translate(-50%, calc(-50% - 6vh)) scale(var(--fit, 1)) !important;
+      transform: translate(-50%, calc(-50% - 6dvh)) scale(var(--fit, 1)) !important;
+    }
+    #portrait-ui { display: none; }
+    body.portrait #portrait-ui {
+      display: block; position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    }
+    body.portrait #portrait-ui .portrait-top {
+      position: absolute; left: 12px; right: 12px;
+      top: calc(10px + env(safe-area-inset-top));
+      max-height: 22vh; overflow: hidden; pointer-events: auto;
+      background: rgba(18, 7, 15, .50); border: 1px solid rgba(255, 190, 224, .16);
+      border-radius: 14px; padding: 10px 12px;
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+    body.portrait #portrait-ui .portrait-bottom {
+      position: absolute; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      text-align: center; pointer-events: none;
+      background: rgba(18, 7, 15, .58); border: 1px solid rgba(255, 190, 224, .16);
+      border-radius: 16px; padding: 14px;
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+    body.portrait #portrait-ui .code-panel { position: static; width: auto; }
+    body.portrait #portrait-ui .code-panel .source-view { max-height: 16vh; }
+    body.portrait #portrait-ui .message { position: static; width: auto; }
+    body.portrait #portrait-ui .message h1 {
+      font-size: clamp(30px, 8.6vw, 46px); white-space: normal; margin-bottom: 10px;
+    }
+    body.portrait #portrait-ui .message .to { font-size: clamp(18px, 5.2vw, 24px); margin-bottom: 12px; }
+    body.portrait #portrait-ui .message .body p { font-size: clamp(16px, 4.6vw, 21px); }
+    body.portrait #portrait-ui .replay {
+      position: static; display: inline-block; margin-top: 12px; pointer-events: auto;
+    }
   </style>
 </head>
 <body>
@@ -267,9 +306,49 @@
 
       <button class="replay" id="replay" type="button">↻ 重播一次</button>
     </main>
+    <div id="portrait-ui">
+      <div class="portrait-top" id="portraitTop"></div>
+      <div class="portrait-bottom" id="portraitBottom"></div>
+    </div>
   </div>
 
-  <script>
+    <script>
+  /* ==== 手机竖屏适配补丁 (auto) ==== */
+  (function () {
+    var stage = document.getElementById('stage');
+    var top = document.getElementById('portraitTop');
+    var bottom = document.getElementById('portraitBottom');
+    var codePanel = document.getElementById('codePanel');
+    var message = document.getElementById('message');
+    var replay = document.getElementById('replay');
+    var moved = false;
+    function fit() {
+      var w = window.innerWidth, h = window.innerHeight;
+      var portrait = h > w;
+      var s = portrait ? (h * 0.9 / 720) : Math.min(w / 1280, h / 720);
+      document.documentElement.style.setProperty('--fit', s);
+      document.body.classList.toggle('portrait', portrait);
+      if (portrait && !moved && top && bottom && codePanel && message && replay) {
+        top.appendChild(codePanel);
+        bottom.appendChild(message);
+        bottom.appendChild(replay);
+        moved = true;
+      } else if (!portrait && moved && stage && codePanel && message && replay) {
+        stage.appendChild(codePanel);
+        stage.appendChild(message);
+        stage.appendChild(replay);
+        moved = false;
+      }
+    }
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+    fit();
+    setTimeout(fit, 300);
+    setTimeout(fit, 1200);
+  })();
+  </script>
+<script>
 (function () {
   function showLoadingError(text) {
     var loading = document.getElementById('loading');
