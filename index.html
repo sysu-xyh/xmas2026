@@ -245,32 +245,30 @@
       display: block; position: absolute; inset: 0; z-index: 30; pointer-events: none;
     }
     body.portrait #portrait-ui .portrait-top {
-      position: absolute; left: 12px; right: 12px;
-      top: calc(10px + env(safe-area-inset-top));
-      max-height: 22vh; overflow: hidden; pointer-events: auto;
-      background: rgba(18, 7, 15, .50); border: 1px solid rgba(255, 190, 224, .16);
-      border-radius: 14px; padding: 10px 12px;
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      position: absolute; left: 0; right: 0; top: 0;
+      max-height: 13vh; overflow: hidden; pointer-events: auto;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: linear-gradient(to bottom, rgba(5, 1, 6, .60), rgba(5, 1, 6, .30) 72%, rgba(5, 1, 6, 0));
+      transition: opacity .9s ease;
     }
     body.portrait #portrait-ui .portrait-bottom {
-      position: absolute; left: 12px; right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom));
+      position: absolute; left: 0; right: 0; bottom: 0;
       text-align: center; pointer-events: none;
-      background: rgba(18, 7, 15, .58); border: 1px solid rgba(255, 190, 224, .16);
-      border-radius: 16px; padding: 14px;
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      padding: 30px 18px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(3, 0, 4, .90) 42%, rgba(3, 0, 4, .55) 74%, rgba(3, 0, 4, 0));
     }
     body.portrait #portrait-ui .code-panel { position: static; width: auto; }
     body.portrait #portrait-ui .code-panel .source-view { max-height: 16vh; }
     body.portrait #portrait-ui .message { position: static; width: auto; }
     body.portrait #portrait-ui .message h1 {
-      font-size: clamp(30px, 8.6vw, 46px); white-space: normal; margin-bottom: 10px;
+      font-size: clamp(26px, 7.6vw, 40px); white-space: normal; margin-bottom: 6px;
     }
-    body.portrait #portrait-ui .message .to { font-size: clamp(18px, 5.2vw, 24px); margin-bottom: 12px; }
-    body.portrait #portrait-ui .message .body p { font-size: clamp(16px, 4.6vw, 21px); }
+    body.portrait #portrait-ui .message .to { font-size: clamp(17px, 4.8vw, 22px); margin-bottom: 8px; }
+    body.portrait #portrait-ui .message .body p { font-size: clamp(15px, 4.3vw, 19px); line-height: 1.72; }
     body.portrait #portrait-ui .replay {
-      position: static; display: inline-block; margin-top: 12px; pointer-events: auto;
+      position: static; display: inline-block; margin-top: 8px; pointer-events: auto;
     }
+    #portrait-ui:has(.message.show) .portrait-top { opacity: .16; }
   </style>
 </head>
 <body>
